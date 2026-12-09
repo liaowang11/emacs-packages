@@ -136,11 +136,11 @@
     "telega-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796575225,
-        "narHash": "sha256-Y5WDxaviXSkaFp89RCrln6amZBk2sKJ8nv5RxDk0cTI=",
+        "lastModified": 1796774724,
+        "narHash": "sha256-k7TTC8czY8gpTI6JPT3f/tq/NKj3NHuTvqFEBoSYVC8=",
         "owner": "liaowang11",
         "repo": "telega.el",
-        "rev": "d71314c02d26451a6d608b40210851b6483d2fbe",
+        "rev": "5bed20d693f86a1660b56b89a4c628ea5f18fce0",
         "type": "github"
       },
       "original": {
