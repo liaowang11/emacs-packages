@@ -171,6 +171,9 @@
           emacsReader
           peleNative
         ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+          (epkgs.callPackage ./packages/emacs/macos-notifications.nix { })
+        ]
         ++ (with epkgs.melpaPackages; [
           vterm
           jinx
@@ -318,6 +321,15 @@
             pkgs.runCommand "emacs-mac-bundle-check" { } "touch $out";
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          macos-notifications =
+            let
+              notifications =
+                package:
+                lib.findFirst (
+                  pkg: (pkg.pname or null) == "macos-notifications"
+                ) (throw "Missing macos-notifications in ${package.name}") package.explicitRequires;
+            in
+            builtins.seq (notifications packages.plus) (notifications packages.default);
           # Starts the built Emacs.app from a copy outside the store, the way
           # Home Manager and a macOS login restore do.
           darwin-bundle =

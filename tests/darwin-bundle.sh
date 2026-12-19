@@ -89,6 +89,10 @@ cat >"$work/probe.el" <<'ELISP'
                       (concat (getenv "PROBE_SITE_LISP") "/site-start.elc")))
   (dolist (library '("tramp-rpc" "vterm" "mu4e" "pele-native"))
     (probe-check library (and (locate-library library) t)))
+  (probe-check "macos-notifications"
+               (and (require 'macos-notifications nil t)
+                    (progn (macos-notifications--ensure-module)
+                           (featurep 'macos-notifications-module))))
   (probe-check "pele-native render"
                (let ((loaded (require 'pele-native nil t)))
                  (unwind-protect

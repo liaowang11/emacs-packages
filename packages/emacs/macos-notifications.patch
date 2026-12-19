@@ -1,0 +1,117 @@
+--- a/macos-notifications.el
++++ b/macos-notifications.el
+@@ -32,7 +32,7 @@
+ ;; dynamic module and delivers clicks on them back to Lisp.  The API
+ ;; mirrors `notifications-notify' where macOS allows.
+ ;;
+-;; Requires a GUI Emacs.app (NS build) running from an app bundle that
++;; Requires a GUI Emacs.app (Mac or NS build) running from an app bundle that
+ ;; LaunchServices knows about.
+ 
+ ;;; Code:
+@@ -217,11 +217,11 @@
+              do (push key keys))))
+ 
+ ;;;###autoload
+-(cl-defun macos-notifications-notify (&key title body sound urgency image-path
++(cl-defun macos-notifications-notify (&key title subtitle body sound urgency image-path
+                                            actions reply replaces-id
+                                            on-action on-reply on-close)
+   "Post a macOS notification and return its integer id.
+-TITLE and BODY are strings.  SOUND t plays the default sound,
++TITLE, SUBTITLE and BODY are strings.  SOUND t plays the default sound,
+ a string the system or user sound of that name.
+ URGENCY `low' delivers quietly to the notification list.
+ IMAGE-PATH is a local image file shown in the notification.
+@@ -233,7 +233,7 @@
+ ON-REPLY with (ID TEXT) for an entered reply; ON-CLOSE with
+ \(ID \\='dismissed) when the user dismisses the notification."
+   (macos-notifications--check-actions actions)
+-  (unless (cl-some (lambda (f) (eq (window-system f) 'ns)) (frame-list))
++  (unless (cl-some (lambda (f) (memq (window-system f) '(mac ns))) (frame-list))
+     (user-error "Notifications need a GUI Emacs.app frame"))
+   (macos-notifications--ensure-module)
+   (macos-notifications--ensure-channel)
+@@ -242,7 +242,8 @@
+                   id (or title "") (or body "") sound
+                   (and actions (vconcat actions)) reply
+                   (and on-close t) (eq urgency 'low)
+-                  (and image-path (expand-file-name image-path)))))
++                  (and image-path (expand-file-name image-path))
++                  (or subtitle ""))))
+     (setq macos-notifications--counter (max macos-notifications--counter id))
+     (if (or on-action on-reply on-close)
+         (macos-notifications--register id (list serial on-action on-reply on-close))
+--- a/macos-notifications-module.m
++++ b/macos-notifications-module.m
+@@ -492,7 +492,8 @@
+   NSString *ident = id_string (env, args[0]);
+   NSString *title = ident ? to_nsstring (env, args[1]) : nil;
+   NSString *body = title ? to_nsstring (env, args[2]) : nil;
+-  NSArray<NSString *> *actions = body ? to_strings (env, args[4]) : nil;
++  NSString *subtitle = body ? to_nsstring (env, args[9]) : nil;
++  NSArray<NSString *> *actions = subtitle ? to_strings (env, args[4]) : nil;
+   NSString *reply = actions ? opt_nsstring (env, args[5]) : nil;
+   NSString *image = actions ? opt_nsstring (env, args[8]) : nil;
+   BOOL named = env->eq (env, env->type_of (env, args[3]), env->intern (env, "string"));
+@@ -504,6 +505,7 @@
+ 
+   UNMutableNotificationContent *content = [UNMutableNotificationContent new];
+   content.title = title;
++  content.subtitle = subtitle;
+   content.body = body;
+   if (sound != nil)
+     content.sound = [UNNotificationSound soundNamed:sound];
+@@ -613,13 +615,13 @@
+   defun (env, "macos-notifications--open", 1, Fopen,
+          "Route notification events into pipe PROCESS and install the delegate.\n\n"
+          "(fn PROCESS)");
+-  defun (env, "macos-notifications--notify", 9, Fnotify,
+-         "Post notification ID with TITLE and BODY and return the post's serial.\n"
++  defun (env, "macos-notifications--notify", 10, Fnotify,
++         "Post notification ID with TITLE, SUBTITLE and BODY and return the post's serial.\n"
+          "SOUND is nil, t for the default sound or a sound name.  ACTIONS is a\n"
+          "vector of KEY LABEL strings.  REPLY is a placeholder string for a text\n"
+          "field or nil.  DISMISS non-nil reports an explicit dismissal.  PASSIVE\n"
+          "non-nil delivers quietly.  IMAGE is a local image file or nil.\n\n"
+-         "(fn ID TITLE BODY SOUND ACTIONS REPLY DISMISS PASSIVE IMAGE)");
++         "(fn ID TITLE BODY SOUND ACTIONS REPLY DISMISS PASSIVE IMAGE SUBTITLE)");
+   defun (env, "macos-notifications--close", 1, Fclose,
+          "Remove notification ID from Notification Center.\n\n(fn ID)");
+   defun (env, "macos-notifications--flush", 0, Fflush,
+--- a/macos-notifications-tests.el
++++ b/macos-notifications-tests.el
+@@ -128,12 +128,20 @@
+       (emacs-lisp-mode)
+       (should-error (macos-notifications--check-actions bad)))))
+ 
++(ert-deftest macos-notifications-tests-subtitle ()
++  (dolist (backend '(mac ns))
++    (cl-letf (((symbol-function 'window-system) (lambda (&optional _) backend))
++              ((symbol-function 'macos-notifications--ensure-channel) #'ignore))
++      ;; Exercise native string conversion without posting a notification.
++      (should (equal (should-error (macos-notifications-notify :subtitle (string #xd83d)))
++                     '(error "String is not valid UTF-8"))))))
++
+ (ert-deftest macos-notifications-tests-module-argument-types ()
+-  (should-error (macos-notifications--notify 1 "t" "b" nil ["a" 1] nil nil nil nil)
++  (should-error (macos-notifications--notify 1 "t" "b" nil ["a" 1] nil nil nil nil "")
+                 :type 'wrong-type-argument)
+-  (should-error (macos-notifications--notify 1 "t" "b" nil nil 1 nil nil nil)
++  (should-error (macos-notifications--notify 1 "t" "b" nil nil 1 nil nil nil "")
+                 :type 'wrong-type-argument)
+-  (should-error (macos-notifications--notify "1" "t" "b" nil nil nil nil nil nil)
++  (should-error (macos-notifications--notify "1" "t" "b" nil nil nil nil nil nil "")
+                 :type 'wrong-type-argument))
+ 
+ (ert-deftest macos-notifications-tests-module-invalid-strings ()
+@@ -144,7 +152,8 @@
+                     ("t" "b" nil ["key" ,surrogate] nil t nil nil)
+                     ("t" "b" nil nil ,surrogate nil nil nil)
+                     ("t" "b" nil nil nil nil nil ,surrogate)))
+-      (should (equal (should-error (apply #'macos-notifications--notify 1 args))
++      (should (equal (should-error (apply #'macos-notifications--notify 1
++                                         (append args '(""))))
+                      '(error "String is not valid UTF-8"))))))
+ 
+ (ert-deftest macos-notifications-tests-callback-error-reported ()
