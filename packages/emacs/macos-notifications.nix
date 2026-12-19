@@ -9,12 +9,12 @@
 }:
 stdenv.mkDerivation {
   pname = "macos-notifications";
-  version = "0.1-unstable-2026-11-11";
+  version = "0.1-unstable-2026-12-19";
   src = fetchFromGitHub {
     owner = "dakra";
     repo = "macos-notifications";
-    rev = "9174abbc7ac2afcd99f931c6fdef2066951d047b";
-    hash = "sha256-BQdDcW6FkA51ev6upafJWsAGEVHUKrbEqRjuKks0H1w=";
+    rev = "fa71cf1850a6a6b0d63b5d4420a30b4c1583021a";
+    hash = "sha256-VSlN6FFPrxm6/iKUz6ybefE83c027UpBnCJA9lupkhQ=";
   };
 
   patches = [ ./macos-notifications.patch ];
