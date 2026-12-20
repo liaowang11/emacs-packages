@@ -136,11 +136,11 @@
     "telega-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796916867,
-        "narHash": "sha256-x96otxTesrBQIwPJxSwxk9pc5jGGb/l4WbK0Ch2nYhQ=",
+        "lastModified": 1797781386,
+        "narHash": "sha256-i0B1kIL5HMznEvkfyjoYgRgDT9wdvDEWLSw/W4ySXPw=",
         "owner": "liaowang11",
         "repo": "telega.el",
-        "rev": "737c10211c838e76bc140903a24150f44800b26c",
+        "rev": "c9464222ae41677ef4a6e6a5a0f92dbdddbe9014",
         "type": "github"
       },
       "original": {
@@ -156,11 +156,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797262256,
-        "narHash": "sha256-T/UDvpb+YTddFrodf7+JRy18y0b2EtKg9wrwkHL7AiA=",
+        "lastModified": 1797781418,
+        "narHash": "sha256-Nwset6QEbj5BKtrWLbJTK9KyNpOiiA91UidC6T7WQXk=",
         "owner": "liaowang11",
         "repo": "emacs-tramp-rpc",
-        "rev": "2f978155a4b8e36cfe2711a7abdf1afe26cb7f25",
+        "rev": "d83ea03e98f62bdc370410a7e156503b71928260",
         "type": "github"
       },
       "original": {
