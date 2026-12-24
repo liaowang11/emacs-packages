@@ -159,7 +159,7 @@
               substituteInPlace telega-ffplay.el --replace '"ffmpeg -v 0 -i ' '"${pkgs.ffmpeg}/bin/ffmpeg -v 0 -i '
             '';
           });
-          emacsReader = epkgs.callPackage ./packages/emacs/reader.nix { };
+          emureader = epkgs.callPackage ./packages/emacs/emureader.nix { };
           peleNative = epkgs.callPackage ./packages/emacs/pele-native.nix { inherit pele-src; };
         in
         [
@@ -168,7 +168,7 @@
           telegaPackage
         ]
         ++ [
-          emacsReader
+          emureader
           peleNative
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [

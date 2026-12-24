@@ -4,7 +4,7 @@
 let
   flakeText = builtins.readFile ../flake.nix;
   createEmacsClientApp = builtins.readFile ../create-emacs-client-app.sh;
-  readerPackage = builtins.readFile ../packages/emacs/reader.nix;
+  emureaderPackage = builtins.readFile ../packages/emacs/emureader.nix;
   peleNativePackage = builtins.readFile ../packages/emacs/pele-native.nix;
 
   assertHas =
@@ -29,15 +29,17 @@ let
     (assertHas "epkgs.tramp-rpc" flakeText)
     (assertHas "tramp-rpc-server = tramp-rpc.packages.\${system}.tramp-rpc-server;" flakeText)
     (assertHas "telegaPackage = epkgs.melpaPackages.telega.overrideAttrs" flakeText)
-    (assertHas "emacsReader = epkgs.callPackage ./packages/emacs/reader.nix { };" flakeText)
+    (assertHas "emureader = epkgs.callPackage ./packages/emacs/emureader.nix { };" flakeText)
     (assertHas "pele-src = {" flakeText)
     (assertHas "url = \"github:LuciusChen/pele.el\";" flakeText)
     (assertHas "peleNative = epkgs.callPackage ./packages/emacs/pele-native.nix { inherit pele-src; };" flakeText)
     (assertLacks "lib.optionals gui [ peleNative ]" flakeText)
     (assertHas "peleNative" flakeText)
     (assertHas "TEXT_BACKEND=" peleNativePackage)
-    (assertHas "owner = \"liaowang11\";" readerPackage)
-    (assertLacks "owner = \"MonadicSheep\";" readerPackage)
+    (assertHas "owner = \"liaowang11\";" emureaderPackage)
+    (assertHas "pname = \"emureader\";" emureaderPackage)
+    (assertHas "emureader-dyn" emureaderPackage)
+    (assertLacks "owner = \"MonadicSheep\";" emureaderPackage)
     (assertHas "telega-src = {" flakeText)
     (assertLacks "url = \"github:liaowang11/telega.el\";" flakeText)
     (assertLacks "url = \"github:liaowang11/telega.el?ref=wip/forum-topic-commands\";" flakeText)

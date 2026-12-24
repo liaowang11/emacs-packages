@@ -4,14 +4,15 @@ Date: Fri, 6 Mar 2026 14:36:13 -0500
 Subject: [PATCH] remove pkg-config disabling block; just always use it
 
 ---
- Makefile | 17 -----------------
- 1 file changed, 17 deletions(-)
+ Makefile | 20 --------------------
+ 1 file changed, 20 deletions(-)
 
 --- a/Makefile
 +++ b/Makefile
-@@ -25,23 +25,6 @@
+@@ -26,26 +26,6 @@
  HAVE_DNF  := $(shell command -v dnf >/dev/null 2>&1 && echo yes || echo no)
  USE_PKGCONFIG := yes
+ SORT := $(shell command -v gsort >/dev/null 2>&1 && echo gsort || echo sort)
  
 -ifeq ($(HAVE_GUIX),yes)
 -  $(info Guix detected: skipping pkg-config checks.)
@@ -27,6 +28,9 @@ Subject: [PATCH] remove pkg-config disabling block; just always use it
 -  USE_PKGCONFIG := no
 -else ifeq ($(OS_NAME),FreeBSD)
 -  $(info FreeBSD detected: skipping pkg-config checks.)
+-  USE_PKGCONFIG := no
+-else ifeq ($(OS_NAME),OpenBSD)
+-  $(info OpenBSD detected: skipping pkg-config checks.)
 -  USE_PKGCONFIG := no
 -endif
 -

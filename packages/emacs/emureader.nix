@@ -10,17 +10,17 @@
   ...
 }:
 let
-  version = "0-unstable-2026-10-20";
+  version = "0.4.1-unstable-2026-12-24";
   src = fetchFromGitea {
     domain = "codeberg.org";
     owner = "liaowang11";
     repo = "emacs-reader";
-    rev = "6cdb07a34771a34c9c13b2f082ae775419b7cb41";
-    hash = "sha256-LCsz+QMRRD7O3Tls+rCPcW6ikn03ZD1wqOveBTzf5Xk=";
+    rev = "5a529b683fa91336346ebb0b417b86e8160a5f5f";
+    hash = "sha256-5Si0c9lqDK0jSb2HC90dl+QODyN/LDBkM1nD5NX2hi4=";
   };
   core = stdenv.mkDerivation {
     inherit src;
-    name = "emacs-reader-core";
+    name = "emureader-dyn";
     buildFlags = [ "CC=cc" ];
     nativeBuildInputs = [ pkg-config ];
     buildInputs = [
@@ -30,7 +30,7 @@ let
     installPhase = ''
       runHook preInstall
 
-      install -Dm444 -t $out/lib/ render-core${stdenv.targetPlatform.extensions.sharedLibrary}
+      install -Dm444 -t $out/lib/ emureader-dyn${stdenv.targetPlatform.extensions.sharedLibrary}
 
       runHook postInstall
     '';
@@ -39,7 +39,7 @@ let
   };
 in
 melpaBuild {
-  pname = "reader";
+  pname = "emureader";
   inherit src version;
-  files = ''(:defaults "${lib.getLib core}/lib/render-core.*")'';
+  files = ''(:defaults "${lib.getLib core}/lib/emureader-dyn.*")'';
 }
