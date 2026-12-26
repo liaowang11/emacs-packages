@@ -10,13 +10,13 @@
   ...
 }:
 let
-  version = "0.4.1-unstable-2026-12-24";
+  version = "0.4.1-unstable-2026-12-27";
   src = fetchFromGitea {
     domain = "codeberg.org";
     owner = "liaowang11";
     repo = "emacs-reader";
-    rev = "5a529b683fa91336346ebb0b417b86e8160a5f5f";
-    hash = "sha256-5Si0c9lqDK0jSb2HC90dl+QODyN/LDBkM1nD5NX2hi4=";
+    rev = "df2ef381b1401c648ef0d98d5414a4d048c5f848";
+    hash = "sha256-uF+RXSjau6iMuyoz0/xwo3Qtrml1qaePw2+NB7vnxko=";
   };
   core = stdenv.mkDerivation {
     inherit src;
