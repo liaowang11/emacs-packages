@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "emacs-mac-32-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798213609,
+        "narHash": "sha256-LXw4pdSvXHKShlbXFluv+lyCiO46slGjD44A95FfjTw=",
+        "owner": "liaowang11",
+        "repo": "emacs-mac",
+        "rev": "268599ba1f405daf00b3a78c977dd5a70ed39b21",
+        "type": "github"
+      },
+      "original": {
+        "owner": "liaowang11",
+        "ref": "emacs-mac-32",
+        "repo": "emacs-mac",
+        "type": "github"
+      }
+    },
     "emacs-mac-src": {
       "flake": false,
       "locked": {
@@ -104,6 +121,7 @@
     },
     "root": {
       "inputs": {
+        "emacs-mac-32-src": "emacs-mac-32-src",
         "emacs-mac-src": "emacs-mac-src",
         "emacs-overlay": "emacs-overlay",
         "nixpkgs": "nixpkgs",

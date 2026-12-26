@@ -23,6 +23,10 @@
       url = "github:liaowang11/emacs-mac?ref=emacs-mac-31";
       flake = false;
     };
+    emacs-mac-32-src = {
+      url = "github:liaowang11/emacs-mac?ref=emacs-mac-32";
+      flake = false;
+    };
     pele-src = {
       url = "github:LuciusChen/pele.el";
       flake = false;
@@ -37,6 +41,7 @@
       tramp-rpc,
       telega-src,
       emacs-mac-src,
+      emacs-mac-32-src,
       pele-src,
     }:
     let
@@ -111,25 +116,32 @@
                 ];
                 postInstall = (old.postInstall or "") + installIcon;
               });
-          emacsMac =
+          mkEmacsMac =
+            {
+              src,
+              version,
+              obsoletePatches ? [ ],
+            }:
             (basePkgs.emacs-macport.override {
               librsvg = mkLibrsvg basePkgs;
             }).overrideAttrs
               (old: {
-                src = emacs-mac-src;
                 # nixpkgs still packages the 30.x mac port, so the version and
-                # the patch set both need adjusting for the 31.1 source.
-                version = "31.1";
+                # the patch set both need adjusting for the newer sources.
+                inherit src version;
                 # Emacs 31.1 carries these nixpkgs backports upstream, so the
                 # patches no longer apply and patchPhase fails on them.
                 patches = builtins.filter (
                   patch:
-                  !(lib.any (obsolete: lib.hasInfix obsolete (builtins.baseNameOf (toString patch))) [
-                    "treesit-0.26"
-                    "ts-query-pred"
-                    "risky-intern-calls-80574"
-                    "CVE-2026-79992"
-                  ])
+                  !(lib.any (obsolete: lib.hasInfix obsolete (builtins.baseNameOf (toString patch))) (
+                    [
+                      "treesit-0.26"
+                      "ts-query-pred"
+                      "risky-intern-calls-80574"
+                      "CVE-2026-79992"
+                    ]
+                    ++ obsoletePatches
+                  ))
                 ) (old.patches or [ ]);
                 configureFlags = old.configureFlags ++ [ "--with-xwidgets" ];
                 env = (old.env or { }) // {
@@ -141,9 +153,22 @@
                 };
                 postInstall = (old.postInstall or "") + installIcon;
               });
+          emacsMac = mkEmacsMac {
+            src = emacs-mac-src;
+            version = "31.1";
+          };
+          emacsMac32 = mkEmacsMac {
+            src = emacs-mac-32-src;
+            version = "32.0.50";
+            obsoletePatches = [
+              "CVE-2024-53920"
+              "CVE-2026-108976"
+              "tramp-get-connection-local-criteria-30"
+            ];
+          };
         in
         {
-          inherit emacsMac emacsPlus;
+          inherit emacsMac emacsMac32 emacsPlus;
         };
 
       mkExtraPackages =
@@ -186,6 +211,7 @@
         system:
         {
           plus ? false,
+          mac32 ? false,
           gui ? true,
         }:
         let
@@ -194,7 +220,12 @@
           basePackages = mkBasePackages pkgs basePkgs;
           emacsPackage =
             if pkgs.stdenv.hostPlatform.isDarwin then
-              if plus then basePackages.emacsPlus else basePackages.emacsMac
+              if plus then
+                basePackages.emacsPlus
+              else if mac32 then
+                basePackages.emacsMac32
+              else
+                basePackages.emacsMac
             else if gui then
               pkgs.emacs-pgtk
             else
@@ -238,11 +269,21 @@
             let
               defaultPackage = mkFinalPackage system { };
               plusPackage = mkFinalPackage system { plus = true; };
+              mac32Package = mkFinalPackage system { mac32 = true; };
             in
             {
               default = defaultPackage;
               macport = defaultPackage;
               plus = plusPackage;
+              macport-32 = mac32Package;
+              # Installs next to the default Emacs.app. Consumers add their own
+              # environment with `.override { environment = { ... }; }`.
+              macport-32-app = pkgs.callPackage ./packages/emacs/named-app.nix {
+                emacsPackage = mac32Package;
+                appName = "Emacs 32";
+                bundleIdentifier = "org.gnu.Emacs32";
+                icon = "${emacs-mac-32-src}/mac/Emacs.app/Contents/Resources/Emacs.icns";
+              };
               mu = pkgs.mu;
               client-app = mkClientApp pkgs defaultPackage;
               plus-client-app = mkClientApp pkgs plusPackage;
@@ -344,6 +385,27 @@
                 bash ${./tests/darwin-bundle.sh} ${packages.default}
                 touch $out
               '';
+          darwin-bundle-32 =
+            pkgs.runCommand "emacs-darwin-bundle-32-check"
+              {
+                nativeBuildInputs = [
+                  pkgs.file
+                  pkgs.python3
+                ];
+              }
+              ''
+                bash ${./tests/darwin-bundle.sh} ${packages.macport-32}
+                touch $out
+              '';
+          named-app = pkgs.runCommand "emacs-named-app-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            python3 ${./tests/named-app.py} \
+              "${
+                packages.macport-32-app.override {
+                  environment.EMACS_SERVER_NAME = "emacs32";
+                }
+              }/Applications/Emacs 32.app"
+            touch $out
+          '';
         }
       );
     };

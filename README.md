@@ -8,6 +8,8 @@ Darwin:
 
 - `packages.aarch64-darwin.default`
 - `packages.aarch64-darwin.macport`
+- `packages.aarch64-darwin.macport-32`
+- `packages.aarch64-darwin.macport-32-app`, "Emacs 32.app", which installs next to `Emacs.app`
 - `packages.aarch64-darwin.plus`
 - `packages.aarch64-darwin.client-app`
 - `packages.aarch64-darwin.plus-client-app`
