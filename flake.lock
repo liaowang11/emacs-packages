@@ -3,11 +3,11 @@
     "emacs-mac-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798380171,
-        "narHash": "sha256-iizsfB5ajkh4ypVOD+YkJydbYFzNK8Yr/r4UFdd3qFc=",
+        "lastModified": 1798383745,
+        "narHash": "sha256-HTowT+zVf4e6M7f0DZrfvMOWYA3UuTbbJfwYgVqxTw0=",
         "owner": "liaowang11",
         "repo": "emacs-mac",
-        "rev": "42511226c2514f01971100e46e6372699502017a",
+        "rev": "9b836976f08c8030a4eaea7ae55ed788266df02e",
         "type": "github"
       },
       "original": {
