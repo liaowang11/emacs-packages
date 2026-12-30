@@ -1,0 +1,58 @@
+name: Neomacs
+
+run-name: Neomacs ${{ inputs.commit }}
+
+# Neomacs lives in its own flake, github:liaowang11/neomacs, and wliao-nixos-flake
+# pins one commit of it. This fills the cache for that commit.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit of liaowang11/neomacs
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.commit }}
+
+jobs:
+  package:
+    name: aarch64-darwin
+    runs-on: macos-15
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: cachix/install-nix-action@96951a368ba55167b55f1c916f7d416bac6505fe
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      # The default would push every path built, gigabytes of Rust dependencies included.
+      - uses: cachix/cachix-action@97e5ff84d02b3b4f9936339f767e17f03c9252ed
+        with:
+          name: iosevka-wliao
+          skipPush: true
+      - name: Build
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::commit must be a full 40-character hash"
+            exit 1
+          fi
+          nix build --print-build-logs --out-link result \
+            "github:liaowang11/neomacs/$COMMIT#packages.aarch64-darwin.neomacs"
+      - name: Verify startup
+        run: |
+          home="$(mktemp -d)"
+          HOME="$home" ./result/bin/neomacs --batch --eval '(princ (emacs-version))'
+      - name: Push
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          path="$(realpath result)"
+          cachix push iosevka-wliao "$path"
+          hash="$(basename "$path")"
+          curl --fail --silent --show-error --output /dev/null \
+            "https://iosevka-wliao.cachix.org/${hash%%-*}.narinfo"
+          echo "\`$COMMIT\`: \`$path\`" >> "$GITHUB_STEP_SUMMARY"

@@ -46,7 +46,7 @@ outside the store, once with an empty environment and once with only the
 
 ## GitHub Actions
 
-Both workflows run only when dispatched manually. The build workflow in `.github/workflows/build.yml` builds:
+The build workflow in `.github/workflows/build.yml` runs on every push to `main` and on manual dispatch. The other two run only when dispatched manually. The build workflow builds:
 
 - `aarch64-darwin.default` and `aarch64-darwin.client-app`
 - `aarch64-darwin.plus` and `aarch64-darwin.plus-client-app`
@@ -55,9 +55,20 @@ Both workflows run only when dispatched manually. The build workflow in `.github
 - `x86_64-linux.default`
 - `x86_64-linux.tty`
 
-Manual runs push successful builds to `iosevka-wliao`.
+Successful builds are pushed to `iosevka-wliao`.
 
 The update workflow in `.github/workflows/update-flake-inputs.yml` updates flake inputs, commits `flake.lock` when it changes, and rebuilds all exported variants.
+
+The Neomacs workflow in `.github/workflows/neomacs.yml` builds one commit of
+[Bill's Neomacs fork](https://github.com/liaowang11/neomacs) for `aarch64-darwin` and pushes it to
+`iosevka-wliao`. `wliao-nixos-flake` pins that commit.
+
+```bash
+gh workflow run neomacs.yml -R liaowang11/emacs-packages -f commit=<full commit>
+```
+
+GitHub sometimes has no free macOS machine and cancels the job after about 15 minutes. Rerun it with
+`gh run rerun <run id> --failed`.
 
 ## Required Secret
 
