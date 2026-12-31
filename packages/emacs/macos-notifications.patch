@@ -14,6 +14,15 @@
  a string the system or user sound of that name.
  URGENCY `low' delivers quietly to the notification list.
  IMAGE-PATH is a local image file shown in the notification.
+@@ -233,7 +233,7 @@
+ ON-REPLY with (ID TEXT) for an entered reply; ON-CLOSE with
+ \(ID \\='dismissed) when the user dismisses the notification."
+   (macos-notifications--check-actions actions)
+-  (unless (cl-some (lambda (f) (memq (window-system f) '(ns mac))) (frame-list))
++  (unless (cl-some (lambda (f) (memq (window-system f) '(ns mac neo))) (frame-list))
+     (user-error "Notifications need a GUI Emacs.app frame"))
+   (macos-notifications--ensure-module)
+   (macos-notifications--ensure-channel)
 @@ -242,7 +242,8 @@
                    id (or title "") (or body "") sound
                    (and actions (vconcat actions)) reply
@@ -97,3 +106,12 @@
                       '(error "String is not valid UTF-8"))))))
  
  (ert-deftest macos-notifications-tests-callback-error-reported ()
+@@ -287,7 +296,7 @@
+         (cl-letf (((symbol-function 'window-system) (lambda (&optional _) ws)))
+           (should-error (macos-notifications-notify :title "t" :body "b")
+                         :type 'user-error)))
+-      (dolist (ws '(ns mac))
++      (dolist (ws '(ns mac neo))
+         (cl-letf (((symbol-function 'window-system) (lambda (&optional _) ws)))
+           (should (integerp (macos-notifications-notify :title "t" :body "b"))))))))
+ 
