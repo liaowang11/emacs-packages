@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "diffbandit-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798890846,
+        "narHash": "sha256-V4bQPOjr+MuQejTX7VZyVMzwqgqMullw7iwVy311Zgo=",
+        "owner": "liaowang11",
+        "repo": "diffbandit.el",
+        "rev": "f1b481e9608acf27880df045bf8869243a4a2173",
+        "type": "github"
+      },
+      "original": {
+        "owner": "liaowang11",
+        "repo": "diffbandit.el",
+        "type": "github"
+      }
+    },
     "emacs-mac-src": {
       "flake": false,
       "locked": {
@@ -104,6 +120,7 @@
     },
     "root": {
       "inputs": {
+        "diffbandit-src": "diffbandit-src",
         "emacs-mac-src": "emacs-mac-src",
         "emacs-overlay": "emacs-overlay",
         "nixpkgs": "nixpkgs",
