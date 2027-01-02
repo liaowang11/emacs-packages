@@ -15,6 +15,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tramp-rpc.url = "github:liaowang11/emacs-tramp-rpc";
+    diffbandit-src = {
+      url = "github:liaowang11/diffbandit.el";
+      flake = false;
+    };
     telega-src = {
       url = "github:liaowang11/telega.el/master";
       flake = false;
@@ -39,6 +43,7 @@
       nixpkgs,
       emacs-overlay,
       tramp-rpc,
+      diffbandit-src,
       telega-src,
       emacs-mac-src,
       emacs-mac-32-src,
@@ -190,6 +195,7 @@
         [
           epkgs.mu4e
           epkgs.tramp-rpc
+          (epkgs.callPackage "${diffbandit-src}/package.nix" { })
           telegaPackage
         ]
         ++ [
